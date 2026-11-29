@@ -6,9 +6,14 @@ import '../../models/user_profile.dart';
 import '../../providers/current_profile_provider.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
-  const EditProfileScreen({super.key, required this.profile});
+  const EditProfileScreen({
+    super.key,
+    required this.profile,
+    this.onboarding = false,
+  });
 
   final UserProfile profile;
+  final bool onboarding;
 
   @override
   ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -38,7 +43,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       text: widget.profile.birthdate,
     );
 
-    _gender = widget.profile.gender;
+    _gender = widget.profile.gender == 'other' ? null : widget.profile.gender;
   }
 
   @override
@@ -83,7 +88,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
       if (!mounted) return;
 
-      Navigator.pop(context);
+      if (!widget.onboarding) Navigator.pop(context);
     } catch (error) {
       if (!mounted) return;
 
@@ -110,7 +115,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit Profile')),
+      appBar: AppBar(
+        title: const Text('Edit Profile'),
+        automaticallyImplyLeading: !widget.onboarding,
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -217,7 +225,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               maxLines: 4,
               maxLength: 500,
               validator: (value) {
-                if (value != null && value.length > 500) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Please tell people about yourself';
+                }
+
+                if (value.length > 500) {
                   return 'Bio must be less than 500 characters';
                 }
 
