@@ -33,8 +33,12 @@ class MatchService {
   Future<List<UserProfile>> getUserMatches() async {
     final uid = supabase.auth.currentUser!.id;
     final rows = await supabase.from('matches').select()
-        .or('user1_id.eq.$uid,user2_id.eq.$uid');
-    final ids = rows.map((m) => m['user1_id'] == uid ? m['user2_id'] : m['user1_id']).toList();
+        .or('user1_id.eq.$uid,user2_id.eq.$uid')
+        .eq('is_active', true);
+    final ids = rows
+        .map((m) => m['user1_id'] == uid ? m['user2_id'] : m['user1_id'])
+        .toList();
+    if (ids.isEmpty) return [];
     final users = await supabase.from('users').select().inFilter('id', ids);
     return users.map<UserProfile>((u) => UserProfile.fromJson(u)).toList();
   }

@@ -109,6 +109,7 @@ class SwipeNotifier extends AsyncNotifier<SwipeState> {
         currentState.copyWith(
           currentIndex: currentState.currentIndex + 1,
           matchedUser: result.matchedUser,
+          clearMatchedUser: result.matchedUser == null,
         ),
       );
     } catch (_) {

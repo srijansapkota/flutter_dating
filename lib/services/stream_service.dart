@@ -5,10 +5,17 @@ class StreamService {
   StreamService(this.client);
 
   final StreamChatClient client;
+  Future<void>? _pending;
 
-  Future<void> connect() async {
-    if (client.state.currentUser != null) return;
+  Future<void> connect() {
+    final pending = _pending;
+    if (pending != null) return pending;
+    if (client.state.currentUser != null) return Future.value();
 
+    return _pending = _connect().whenComplete(() => _pending = null);
+  }
+
+  Future<void> _connect() async {
     final res = await supabase.functions.invoke('stream-token');
     final data = res.data as Map<String, dynamic>;
 
@@ -22,7 +29,10 @@ class StreamService {
     );
   }
 
-  Future<void> disconnect() => client.disconnectUser();
+  Future<void> disconnect() async {
+    if (client.state.currentUser == null) return;
+    await client.disconnectUser();
+  }
 
   Future<Channel> openChannel(String otherUserId) async {
     await connect();
