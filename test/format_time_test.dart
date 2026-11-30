@@ -1,4 +1,4 @@
-import 'package:datingappflutter/utils/format_time.dart';
+import 'package:datingappflutter/common/utils/format_time.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

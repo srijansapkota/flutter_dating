@@ -1,8 +1,6 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
-import { StreamChat } from "npm:stream-chat";
+import { authenticate, json, streamServer } from "../_shared/edge.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 
 function generateStreamId(prefix: string, userIds: string[]): string {
   const combined = [...userIds].sort().join("_");
@@ -14,27 +12,11 @@ function generateStreamId(prefix: string, userIds: string[]): string {
   return `${prefix}_${Math.abs(hash).toString(36)}`;
 }
 
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-}
-
 Deno.serve(async (req) => {
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) return json({ error: "Unauthorized" }, 401);
-
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } },
-    );
-
-    const token = authHeader.replace("Bearer ", "");
-    const { data: { user } } = await supabase.auth.getUser(token);
-    if (!user) return json({ error: "Unauthorized" }, 401);
+    const auth = await authenticate(req);
+    if (!auth) return json({ error: "Unauthorized" }, 401);
+    const { supabase, user } = auth;
 
     const { otherUserId } = await req.json();
     if (typeof otherUserId !== "string" || !UUID.test(otherUserId)) {
@@ -49,7 +31,6 @@ Deno.serve(async (req) => {
       )
       .eq("is_active", true)
       .maybeSingle();
-
     if (!match) return json({ error: "Users are not matched" }, 403);
 
     const { data: otherUser } = await supabase
@@ -57,33 +38,23 @@ Deno.serve(async (req) => {
       .select("full_name, avatar_url")
       .eq("id", otherUserId)
       .single();
-
     if (!otherUser) return json({ error: "User not found" }, 404);
 
-    const stream = StreamChat.getInstance(
-      Deno.env.get("STREAM_API_KEY")!,
-      Deno.env.get("STREAM_API_SECRET")!,
-    );
+    const stream = streamServer();
 
     await stream.upsertUser({
       id: otherUserId,
       name: otherUser.full_name,
-      image: otherUser.avatar_url || undefined,
+      image: otherUser.avatar_url ?? undefined,
     });
 
     const channelId = generateStreamId("match", [user.id, otherUserId]);
-    const channel = stream.channel("messaging", channelId, {
-      members: [user.id, otherUserId],
-      created_by_id: user.id,
-    });
-
-    try {
-      await channel.create();
-    } catch (error) {
-      if (!(error instanceof Error) || !error.message.includes("already exists")) {
-        throw error;
-      }
-    }
+    await stream
+      .channel("messaging", channelId, {
+        members: [user.id, otherUserId],
+        created_by_id: user.id,
+      })
+      .create();
 
     return json({ channelType: "messaging", channelId });
   } catch (error) {
