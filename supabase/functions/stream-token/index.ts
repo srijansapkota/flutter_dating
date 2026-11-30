@@ -1,47 +1,35 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
-import { StreamChat } from 'npm:stream-chat';
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
+import { authenticate, json, streamServer } from "../_shared/edge.ts";
 
 Deno.serve(async (req) => {
-  const authHeader = req.headers.get('Authorization');
-  if (!authHeader) return json({ error: 'Not authenticated' }, 401);
+  try {
+    const auth = await authenticate(req);
+    if (!auth) return json({ error: "Unauthorized" }, 401);
+    const { supabase, user } = auth;
 
-  const supabase = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    Deno.env.get('SUPABASE_ANON_KEY')!,
-    { global: { headers: { Authorization: authHeader } } },
-  );
+    const { data: profile } = await supabase
+      .from("users")
+      .select("full_name, avatar_url")
+      .eq("id", user.id)
+      .single();
+    if (!profile) return json({ error: "Profile not found" }, 404);
 
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return json({ error: 'Not authenticated' }, 401);
+    const stream = streamServer();
+    const userImage = profile.avatar_url ?? undefined;
 
-  const { data: profile } = await supabase
-    .from('users')
-    .select('full_name, avatar_url')
-    .eq('id', user.id)
-    .single();
-  if (!profile) return json({ error: 'Profile not found' }, 404);
+    await stream.upsertUser({
+      id: user.id,
+      name: profile.full_name,
+      image: userImage,
+    });
 
-  const stream = new StreamChat(
-    Deno.env.get('STREAM_API_KEY')!,
-    Deno.env.get('STREAM_API_SECRET')!,
-  );
-
-  await stream.upsertUser({
-    id: user.id,
-    name: profile.full_name,
-    image: profile.avatar_url ?? undefined,
-  });
-
-  return json({
-    token: stream.createToken(user.id),
-    userId: user.id,
-    userName: profile.full_name,
-    userImage: profile.avatar_url ?? undefined,
-  });
+    return json({
+      token: stream.createToken(user.id),
+      userId: user.id,
+      userName: profile.full_name,
+      userImage,
+    });
+  } catch (error) {
+    console.error("stream-token failed:", error);
+    return json({ error: "Failed to create token" }, 500);
+  }
 });
