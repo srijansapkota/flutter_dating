@@ -1,23 +1,29 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:datingappflutter/features/chat/screens/messages_screen.dart';
 import 'package:datingappflutter/features/discover/screens/discover_screen.dart';
 import 'package:datingappflutter/features/matches/screens/matches_list_screen.dart';
 import 'package:datingappflutter/features/profile/screens/profile_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class MainScreen extends ConsumerStatefulWidget {
-  const MainScreen({super.key});
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key});
 
   @override
-  ConsumerState<MainScreen> createState() => _MainScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _MainScreenState extends ConsumerState<MainScreen> {
-  int _selectedIndex = 0;
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  static const _discoverTabIndex = 0;
 
-  List<Widget> get _pages => [
+  int _selectedTabIndex = _discoverTabIndex;
+
+  void _selectTab(int tabIndex) {
+    setState(() => _selectedTabIndex = tabIndex);
+  }
+
+  List<Widget> get _tabScreens => [
     const DiscoverScreen(),
-    const MatchesListScreen(),
+    MatchesListScreen(onStartDiscovering: () => _selectTab(_discoverTabIndex)),
     const MessagesScreen(),
     const ProfileScreen(),
   ];
@@ -25,11 +31,10 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: _pages),
+      body: IndexedStack(index: _selectedTabIndex, children: _tabScreens),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) =>
-            setState(() => _selectedIndex = index),
+        selectedIndex: _selectedTabIndex,
+        onDestinationSelected: _selectTab,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.explore_outlined),
