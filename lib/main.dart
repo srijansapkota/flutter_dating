@@ -7,13 +7,13 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
     await initializeSupabase();
-  } catch (e) {
+  } catch (error) {
     runApp(
       MaterialApp(
-        home: Scaffold(body: Center(child: Text('Startup failed:\n$e'))),
+        home: Scaffold(body: Center(child: Text('Startup failed:\n$error'))),
       ),
     );
     return;
   }
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(const ProviderScope(child: DateYaFateApp()));
 }

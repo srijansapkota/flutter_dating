@@ -1,13 +1,14 @@
-import 'package:datingappflutter/config/env.dart';
+import 'package:datingappflutter/config/environment.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> initializeSupabase() async {
-  if (Env.supabaseUrl.isEmpty || Env.supabaseKey.isEmpty) {
+  if (Environment.supabaseUrl.isEmpty ||
+      Environment.supabasePublishableKey.isEmpty) {
     throw StateError('Missing Supabase keys.');
   }
   await Supabase.initialize(
-    url: Env.supabaseUrl,
-    publishableKey: Env.supabaseKey,
+    url: Environment.supabaseUrl,
+    publishableKey: Environment.supabasePublishableKey,
   );
 }
 
