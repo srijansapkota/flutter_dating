@@ -9,30 +9,30 @@ class DiscoverService {
     return UserProfile.fromJsonList(rows);
   }
 
-  Future<bool> likeUser(String toUserId) async {
-    final myId = currentUserId;
+  Future<bool> likeUserAndCheckForMatch(String likedUserId) async {
+    final likerId = currentUserId;
 
-    final alreadyLiked = await supabase
+    final existingLike = await supabase
         .from('likes')
         .select('from_user_id')
-        .eq('from_user_id', myId)
-        .eq('to_user_id', toUserId)
+        .eq('from_user_id', likerId)
+        .eq('to_user_id', likedUserId)
         .maybeSingle();
 
-    if (alreadyLiked == null) {
+    if (existingLike == null) {
       await supabase.from('likes').insert({
-        'from_user_id': myId,
-        'to_user_id': toUserId,
+        'from_user_id': likerId,
+        'to_user_id': likedUserId,
       });
     }
 
-    final [user1, user2] = [myId, toUserId]..sort();
+    final [firstUserId, secondUserId] = [likerId, likedUserId]..sort();
 
     final match = await supabase
         .from('matches')
         .select('user1_id')
-        .eq('user1_id', user1)
-        .eq('user2_id', user2)
+        .eq('user1_id', firstUserId)
+        .eq('user2_id', secondUserId)
         .maybeSingle();
 
     return match != null;
