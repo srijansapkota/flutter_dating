@@ -13,14 +13,17 @@ class AuthService {
     required String password,
     required String gender,
   }) async {
-    final res = await supabase.auth.signUp(email: email, password: password);
-    final user = res.user;
+    final response = await supabase.auth.signUp(
+      email: email,
+      password: password,
+    );
+    final user = response.user;
 
     if (user != null) {
       await supabase.from('users').update({'gender': gender}).eq('id', user.id);
     }
 
-    return res.session != null;
+    return response.session != null;
   }
 
   Future<void> signIn({required String email, required String password}) async {
