@@ -1,20 +1,20 @@
 import 'dart:io';
 
+import 'package:datingappflutter/common/models/user_profile.dart';
+import 'package:datingappflutter/features/profile/providers/current_profile_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:datingappflutter/common/models/user_profile.dart';
-import 'package:datingappflutter/features/profile/provider/current_profile_provider.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({
     super.key,
     required this.profile,
-    this.onboarding = false,
+    this.isOnboarding = false,
   });
 
   final UserProfile profile;
-  final bool onboarding;
+  final bool isOnboarding;
 
   @override
   ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -22,7 +22,7 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  XFile? _selectedImage;
+  XFile? _selectedPhoto;
   late final TextEditingController _fullNameController;
   late final TextEditingController _usernameController;
   late final TextEditingController _bioController;
@@ -35,15 +35,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     super.initState();
 
     _fullNameController = TextEditingController(text: widget.profile.fullName);
-
     _usernameController = TextEditingController(text: widget.profile.username);
-
     _bioController = TextEditingController(text: widget.profile.bio);
-
     _birthdateController = TextEditingController(
       text: widget.profile.birthdate,
     );
-
     _gender = widget.profile.gender == 'other' ? null : widget.profile.gender;
   }
 
@@ -64,14 +60,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     try {
       String? avatarUrl = widget.profile.avatarUrl;
 
-      if (_selectedImage != null) {
-        final bytes = await _selectedImage!.readAsBytes();
+      if (_selectedPhoto != null) {
+        final bytes = await _selectedPhoto!.readAsBytes();
 
-        final extension = _selectedImage!.name.split('.').last;
+        final fileExtension = _selectedPhoto!.name.split('.').last;
 
         avatarUrl = await ref
             .read(profileServiceProvider)
-            .uploadProfilePhoto(bytes: bytes, fileExtension: extension);
+            .uploadProfilePhoto(bytes: bytes, fileExtension: fileExtension);
       }
 
       await ref
@@ -89,7 +85,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
       if (!mounted) return;
 
-      if (!widget.onboarding) Navigator.pop(context);
+      if (!widget.isOnboarding) Navigator.pop(context);
     } catch (error) {
       if (!mounted) return;
 
@@ -99,17 +95,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     }
   }
 
-  Future<void> _pickImage() async {
+  Future<void> _pickPhotoFromGallery() async {
     final picker = ImagePicker();
 
-    final image = await picker.pickImage(source: ImageSource.gallery);
+    final photo = await picker.pickImage(source: ImageSource.gallery);
 
-    if (image == null) {
+    if (photo == null) {
       return;
     }
 
     setState(() {
-      _selectedImage = image;
+      _selectedPhoto = photo;
     });
   }
 
@@ -118,7 +114,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Edit Profile'),
-        automaticallyImplyLeading: !widget.onboarding,
+        automaticallyImplyLeading: !widget.isOnboarding,
       ),
       body: Form(
         key: _formKey,
@@ -130,20 +126,20 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 children: [
                   CircleAvatar(
                     radius: 55,
-                    backgroundImage: _selectedImage != null
-                        ? FileImage(File(_selectedImage!.path))
+                    backgroundImage: _selectedPhoto != null
+                        ? FileImage(File(_selectedPhoto!.path))
                         : widget.profile.avatarUrl != null
                         ? NetworkImage(widget.profile.avatarUrl!)
                         : null,
                     child:
-                        _selectedImage == null &&
+                        _selectedPhoto == null &&
                             widget.profile.avatarUrl == null
                         ? const Icon(Icons.person, size: 50)
                         : null,
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
-                    onPressed: _pickImage,
+                    onPressed: _pickPhotoFromGallery,
                     icon: const Icon(Icons.camera_alt),
                     label: const Text('Change Photo'),
                   ),
