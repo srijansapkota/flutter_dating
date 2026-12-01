@@ -1,8 +1,8 @@
+import 'package:datingappflutter/common/models/user_profile.dart';
+import 'package:datingappflutter/features/chat/providers/chat_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
-import 'package:datingappflutter/common/models/user_profile.dart';
-import 'package:datingappflutter/features/chat/provider/chat_provider.dart';
 
 class ChatScreen extends ConsumerWidget {
   const ChatScreen({super.key, required this.user});
@@ -11,13 +11,13 @@ class ChatScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final channel = ref.watch(chatChannelProvider(user.id));
+    final chatChannel = ref.watch(chatChannelProvider(user.id));
 
     return Scaffold(
       appBar: AppBar(title: Text(user.fullName)),
-      body: channel.when(
+      body: chatChannel.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
+        error: (error, stackTrace) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

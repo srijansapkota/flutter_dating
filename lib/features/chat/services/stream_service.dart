@@ -5,47 +5,49 @@ class StreamService {
   StreamService(this.client);
 
   final StreamChatClient client;
-  Future<void>? _pending;
+  Future<void>? _pendingConnection;
 
   Future<void> connect() {
     if (client.state.currentUser != null) return Future.value();
-    return _pending ??= _connect().whenComplete(() => _pending = null);
+    return _pendingConnection ??= _connectUser().whenComplete(
+      () => _pendingConnection = null,
+    );
   }
 
-  Future<void> _connect() async {
-    final data = await _callFunction('stream-token');
+  Future<void> _connectUser() async {
+    final tokenResponse = await _invokeEdgeFunction('stream-token');
 
     await client.connectUser(
       User(
-        id: data['userId'] as String,
-        name: data['userName'] as String?,
-        image: data['userImage'] as String?,
+        id: tokenResponse['userId'] as String,
+        name: tokenResponse['userName'] as String?,
+        image: tokenResponse['userImage'] as String?,
       ),
-      data['token'] as String,
+      tokenResponse['token'] as String,
     );
   }
 
   Future<Channel> openChannel(String otherUserId) async {
     await connect();
 
-    final data = await _callFunction(
+    final channelResponse = await _invokeEdgeFunction(
       'create-or-get-channel',
       body: {'otherUserId': otherUserId},
     );
 
     final channel = client.channel(
-      data['channelType'] as String,
-      id: data['channelId'] as String,
+      channelResponse['channelType'] as String,
+      id: channelResponse['channelId'] as String,
     );
     await channel.watch();
     return channel;
   }
 
-  Future<Map<String, dynamic>> _callFunction(
-    String name, {
+  Future<Map<String, dynamic>> _invokeEdgeFunction(
+    String functionName, {
     Map<String, dynamic>? body,
   }) async {
-    final res = await supabase.functions.invoke(name, body: body);
-    return res.data as Map<String, dynamic>;
+    final response = await supabase.functions.invoke(functionName, body: body);
+    return response.data as Map<String, dynamic>;
   }
 }
