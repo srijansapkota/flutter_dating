@@ -1,4 +1,4 @@
-import 'package:datingappflutter/common/utils/format_time.dart';
+import 'package:datingappflutter/common/utils/format_relative_time.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -7,22 +7,22 @@ void main() {
   String ago(Duration duration) => now.subtract(duration).toIso8601String();
 
   test('returns Just now for a few seconds ago', () {
-    expect(formatTime(ago(const Duration(seconds: 30)), now: now), 'Just now');
+    expect(formatRelativeTime(ago(const Duration(seconds: 30)), now: now), 'Just now');
   });
 
   test('returns minutes for under an hour', () {
-    expect(formatTime(ago(const Duration(minutes: 30)), now: now), '30m');
+    expect(formatRelativeTime(ago(const Duration(minutes: 30)), now: now), '30m');
   });
 
   test('returns hours for under a day', () {
-    expect(formatTime(ago(const Duration(hours: 5)), now: now), '5h');
+    expect(formatRelativeTime(ago(const Duration(hours: 5)), now: now), '5h');
   });
 
   test('returns Yesterday between 24 and 48 hours', () {
-    expect(formatTime(ago(const Duration(hours: 30)), now: now), 'Yesterday');
+    expect(formatRelativeTime(ago(const Duration(hours: 30)), now: now), 'Yesterday');
   });
 
   test('returns a date for anything older than 48 hours', () {
-    expect(formatTime(ago(const Duration(days: 5)), now: now), '08/25/2026');
+    expect(formatRelativeTime(ago(const Duration(days: 5)), now: now), '08/25/2026');
   });
 }

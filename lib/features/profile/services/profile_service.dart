@@ -4,7 +4,7 @@ import 'package:datingappflutter/common/models/user_profile.dart';
 import 'package:datingappflutter/core/supabase_client.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const _photoBucket = 'profile-photos';
+const _profilePhotosBucketName = 'profile-photos';
 
 class ProfileService {
   const ProfileService();
@@ -49,13 +49,13 @@ class ProfileService {
   }) async {
     final fileName =
         '$currentUserId-${DateTime.now().millisecondsSinceEpoch}.$fileExtension';
-    final bucket = supabase.storage.from(_photoBucket);
+    final photoStorage = supabase.storage.from(_profilePhotosBucketName);
 
-    await bucket.uploadBinary(
+    await photoStorage.uploadBinary(
       fileName,
       bytes,
       fileOptions: const FileOptions(upsert: false),
     );
-    return bucket.getPublicUrl(fileName);
+    return photoStorage.getPublicUrl(fileName);
   }
 }

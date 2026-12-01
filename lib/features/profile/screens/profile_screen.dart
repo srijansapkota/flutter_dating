@@ -1,19 +1,19 @@
+import 'package:datingappflutter/common/utils/calculate_age.dart';
+import 'package:datingappflutter/features/auth/providers/auth_provider.dart';
+import 'package:datingappflutter/features/profile/providers/current_profile_provider.dart';
+import 'package:datingappflutter/features/profile/screens/edit_profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:datingappflutter/common/utils/calculate_age.dart';
-import 'package:datingappflutter/features/auth/provider/auth_provider.dart';
-import 'package:datingappflutter/features/profile/provider/current_profile_provider.dart';
-import 'package:datingappflutter/features/profile/screens/edit_profile_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = ref.watch(currentProfileProvider);
+    final currentProfile = ref.watch(currentProfileProvider);
 
     return Scaffold(
-      body: profile.when(
+      body: currentProfile.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(
           child: Column(
@@ -30,12 +30,12 @@ class ProfileScreen extends ConsumerWidget {
             ],
           ),
         ),
-        data: (userProfile) {
-          if (userProfile == null) {
+        data: (profile) {
+          if (profile == null) {
             return const Center(child: Text('Profile not found'));
           }
 
-          final age = calculateAge(userProfile.birthdate);
+          final age = calculateAge(profile.birthdate);
 
           return CustomScrollView(
             slivers: [
@@ -62,13 +62,13 @@ class ProfileScreen extends ConsumerWidget {
                         child: CircleAvatar(
                           radius: 60,
                           backgroundImage:
-                              userProfile.avatarUrl != null &&
-                                  userProfile.avatarUrl!.isNotEmpty
-                              ? NetworkImage(userProfile.avatarUrl!)
+                              profile.avatarUrl != null &&
+                                  profile.avatarUrl!.isNotEmpty
+                              ? NetworkImage(profile.avatarUrl!)
                               : null,
                           child:
-                              userProfile.avatarUrl == null ||
-                                  userProfile.avatarUrl!.isEmpty
+                              profile.avatarUrl == null ||
+                                  profile.avatarUrl!.isEmpty
                               ? const Icon(Icons.person, size: 60)
                               : null,
                         ),
@@ -76,7 +76,7 @@ class ProfileScreen extends ConsumerWidget {
                       const SizedBox(height: 20),
                       Center(
                         child: Text(
-                          '${userProfile.fullName}, $age',
+                          '${profile.fullName}, $age',
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -84,7 +84,7 @@ class ProfileScreen extends ConsumerWidget {
                       const SizedBox(height: 4),
                       Center(
                         child: Text(
-                          '@${userProfile.username}',
+                          '@${profile.username}',
                           style: Theme.of(context).textTheme.bodyLarge
                               ?.copyWith(color: Colors.grey),
                         ),
@@ -92,7 +92,7 @@ class ProfileScreen extends ConsumerWidget {
                       const SizedBox(height: 8),
                       Center(
                         child: Text(
-                          'Member since ${userProfile.createdAt.substring(0, 10)}',
+                          'Member since ${profile.createdAt.substring(0, 10)}',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: Colors.grey),
                         ),
@@ -110,9 +110,9 @@ class ProfileScreen extends ConsumerWidget {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          userProfile.bio.isEmpty
+                          profile.bio.isEmpty
                               ? 'No bio added yet.'
-                              : userProfile.bio,
+                              : profile.bio,
                         ),
                       ),
                       const SizedBox(height: 28),
@@ -131,12 +131,12 @@ class ProfileScreen extends ConsumerWidget {
                             ListTile(
                               leading: const Icon(Icons.person_outline),
                               title: const Text('Gender'),
-                              trailing: Text(userProfile.gender),
+                              trailing: Text(profile.gender),
                             ),
                             ListTile(
                               leading: const Icon(Icons.cake_outlined),
                               title: const Text('Birthday'),
-                              trailing: Text(userProfile.birthdate),
+                              trailing: Text(profile.birthdate),
                             ),
                           ],
                         ),
@@ -150,7 +150,7 @@ class ProfileScreen extends ConsumerWidget {
                               context,
                               MaterialPageRoute(
                                 builder: (context) =>
-                                    EditProfileScreen(profile: userProfile),
+                                    EditProfileScreen(profile: profile),
                               ),
                             );
                           },

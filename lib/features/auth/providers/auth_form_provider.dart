@@ -1,26 +1,7 @@
-import 'package:datingappflutter/features/auth/provider/auth_provider.dart';
+import 'package:datingappflutter/features/auth/providers/auth_form_state.dart';
+import 'package:datingappflutter/features/auth/providers/auth_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
-class AuthFormState {
-  const AuthFormState({
-    this.isSignUp = false,
-    this.loading = false,
-    this.error,
-  });
-
-  final bool isSignUp;
-  final bool loading;
-  final String? error;
-
-  AuthFormState copyWith({bool? isSignUp, bool? loading, String? error}) {
-    return AuthFormState(
-      isSignUp: isSignUp ?? this.isSignUp,
-      loading: loading ?? this.loading,
-      error: error,
-    );
-  }
-}
 
 class AuthFormNotifier extends Notifier<AuthFormState> {
   @override
@@ -35,7 +16,7 @@ class AuthFormNotifier extends Notifier<AuthFormState> {
     required String password,
     required String? gender,
   }) async {
-    state = state.copyWith(loading: true, error: null);
+    state = state.copyWith(isLoading: true, error: null);
     final authService = ref.read(authServiceProvider);
 
     try {
@@ -47,7 +28,7 @@ class AuthFormNotifier extends Notifier<AuthFormState> {
         );
         if (!hasSession) {
           state = state.copyWith(
-            loading: false,
+            isLoading: false,
             error: 'Please check your email for a confirmation link',
           );
           return;
@@ -55,12 +36,12 @@ class AuthFormNotifier extends Notifier<AuthFormState> {
       } else {
         await authService.signIn(email: email, password: password);
       }
-      state = state.copyWith(loading: false);
-    } on AuthException catch (e) {
-      state = state.copyWith(loading: false, error: e.message);
+      state = state.copyWith(isLoading: false);
+    } on AuthException catch (exception) {
+      state = state.copyWith(isLoading: false, error: exception.message);
     } catch (_) {
       state = state.copyWith(
-        loading: false,
+        isLoading: false,
         error: 'An unexpected error occurred',
       );
     }

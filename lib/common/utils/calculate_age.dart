@@ -1,11 +1,11 @@
 int calculateAge(String birthdate, {DateTime? now}) {
-  final birthDate = DateTime.parse(birthdate);
+  final dateOfBirth = DateTime.parse(birthdate);
   final today = now ?? DateTime.now();
 
-  int age = today.year - birthDate.year;
+  int age = today.year - dateOfBirth.year;
 
-  if (today.month < birthDate.month ||
-      (today.month == birthDate.month && today.day < birthDate.day)) {
+  if (today.month < dateOfBirth.month ||
+      (today.month == dateOfBirth.month && today.day < dateOfBirth.day)) {
     age--;
   }
 

@@ -16,6 +16,6 @@ final currentUserProvider = Provider<User?>((ref) {
   );
 });
 
-final authLoadingProvider = Provider<bool>((ref) {
+final isAuthLoadingProvider = Provider<bool>((ref) {
   return ref.watch(authStateProvider).isLoading;
 });

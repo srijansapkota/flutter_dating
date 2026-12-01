@@ -1,6 +1,6 @@
+import 'package:datingappflutter/features/auth/providers/auth_form_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:datingappflutter/features/auth/provider/auth_form_provider.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
@@ -118,7 +118,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             child: Text('Female'),
                           ),
                         ],
-                        onChanged: formState.loading
+                        onChanged: formState.isLoading
                             ? null
                             : (value) {
                                 setState(() {
@@ -146,8 +146,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     ],
                     const SizedBox(height: 24),
                     ElevatedButton(
-                      onPressed: formState.loading ? null : _handleSubmit,
-                      child: formState.loading
+                      onPressed: formState.isLoading ? null : _handleSubmit,
+                      child: formState.isLoading
                           ? const SizedBox(
                               height: 18,
                               width: 18,
@@ -160,7 +160,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     ),
                     const SizedBox(height: 16),
                     TextButton(
-                      onPressed: formState.loading
+                      onPressed: formState.isLoading
                           ? null
                           : () {
                               ref

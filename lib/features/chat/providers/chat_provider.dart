@@ -1,17 +1,17 @@
-import 'package:datingappflutter/config/env.dart';
-import 'package:datingappflutter/features/auth/provider/auth_provider.dart';
+import 'package:datingappflutter/config/environment.dart';
+import 'package:datingappflutter/features/auth/providers/auth_provider.dart';
 import 'package:datingappflutter/features/chat/services/stream_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
 final streamClientProvider = Provider<StreamChatClient>((ref) {
-  final client = StreamChatClient(Env.streamApiKey);
+  final client = StreamChatClient(Environment.streamApiKey);
 
   ref.listen(authStateProvider, (previous, next) {
-    final before = previous?.value?.session?.user.id;
-    final after = next.value?.session?.user.id;
+    final previousUserId = previous?.value?.session?.user.id;
+    final nextUserId = next.value?.session?.user.id;
 
-    if (before != after && client.state.currentUser != null) {
+    if (previousUserId != nextUserId && client.state.currentUser != null) {
       client.disconnectUser();
     }
   });
