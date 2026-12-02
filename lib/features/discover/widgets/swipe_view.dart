@@ -14,8 +14,15 @@ class SwipeView extends ConsumerWidget {
 
   Future<void> _likeProfile(BuildContext context, WidgetRef ref) async {
     final swipeNotifier = ref.read(swipeProvider.notifier);
-    await swipeNotifier.like();
+    final liked = await swipeNotifier.like();
     if (!context.mounted) return;
+
+    if (!liked) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Couldn't send your like. Try again.")),
+      );
+      return;
+    }
 
     final matchedUser = ref.read(swipeProvider).value?.matchedUser;
     if (matchedUser == null) return;
