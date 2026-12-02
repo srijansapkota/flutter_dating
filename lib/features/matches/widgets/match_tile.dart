@@ -1,6 +1,5 @@
 import 'package:datingappflutter/common/models/user_profile.dart';
-import 'package:datingappflutter/common/utils/calculate_age.dart';
-import 'package:datingappflutter/features/chat/screens/chat_screen.dart';
+import 'package:datingappflutter/features/messages/screens/message_screen.dart';
 import 'package:flutter/material.dart';
 
 class MatchTile extends StatelessWidget {
@@ -8,10 +7,15 @@ class MatchTile extends StatelessWidget {
 
   final UserProfile profile;
 
-  void _openChat(BuildContext context) {
+  void _openMessageScreen(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => ChatScreen(user: profile)),
+      MaterialPageRoute(
+        builder: (_) => MessageScreen(
+          otherUserId: profile.id,
+          otherUserName: profile.fullName,
+        ),
+      ),
     );
   }
 
@@ -27,7 +31,7 @@ class MatchTile extends StatelessWidget {
           backgroundImage: hasAvatar ? NetworkImage(avatar) : null,
           child: hasAvatar ? null : const Icon(Icons.person),
         ),
-        title: Text('${profile.fullName}, ${calculateAge(profile.birthdate)}'),
+        title: Text('${profile.fullName}, ${profile.age}'),
         subtitle: Text(
           '@${profile.username}\n${profile.bio}',
           maxLines: 3,
@@ -35,7 +39,7 @@ class MatchTile extends StatelessWidget {
         ),
         isThreeLine: true,
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => _openChat(context),
+        onTap: () => _openMessageScreen(context),
       ),
     );
   }

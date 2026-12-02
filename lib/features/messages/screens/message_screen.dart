@@ -1,30 +1,35 @@
-import 'package:datingappflutter/common/models/user_profile.dart';
-import 'package:datingappflutter/features/chat/providers/chat_provider.dart';
+import 'package:datingappflutter/features/messages/providers/message_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
-class ChatScreen extends ConsumerWidget {
-  const ChatScreen({super.key, required this.user});
+class MessageScreen extends ConsumerWidget {
+  const MessageScreen({
+    super.key,
+    required this.otherUserId,
+    required this.otherUserName,
+  });
 
-  final UserProfile user;
+  final String otherUserId;
+  final String otherUserName;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final chatChannel = ref.watch(chatChannelProvider(user.id));
+    final messageChannel = ref.watch(messageChannelProvider(otherUserId));
 
     return Scaffold(
-      appBar: AppBar(title: Text(user.fullName)),
-      body: chatChannel.when(
+      appBar: AppBar(title: Text(otherUserName)),
+      body: messageChannel.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Failed to load chat'),
+              const Text('Failed to load messages'),
               const SizedBox(height: 12),
               FilledButton(
-                onPressed: () => ref.invalidate(chatChannelProvider(user.id)),
+                onPressed: () =>
+                    ref.invalidate(messageChannelProvider(otherUserId)),
                 child: const Text('Retry'),
               ),
             ],
