@@ -1,5 +1,5 @@
-import 'package:datingappflutter/common/widgets/heart_illustration.dart';
 import 'package:datingappflutter/core/theme/app_theme.dart';
+import 'package:datingappflutter/features/matches/widgets/heart_illustration.dart';
 import 'package:flutter/material.dart';
 
 class EmptyMatchesView extends StatelessWidget {
