@@ -38,7 +38,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _usernameController = TextEditingController(text: widget.profile.username);
     _bioController = TextEditingController(text: widget.profile.bio);
     _birthdateController = TextEditingController(
-      text: widget.profile.birthdate,
+      text: widget.profile.birthdate ?? '',
     );
     _gender = widget.profile.gender == 'other' ? null : widget.profile.gender;
   }
@@ -86,11 +86,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       if (!mounted) return;
 
       if (!widget.isOnboarding) Navigator.pop(context);
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to update profile: $error')),
+        const SnackBar(
+          content: Text("Couldn't save your profile. Please try again."),
+        ),
       );
     }
   }

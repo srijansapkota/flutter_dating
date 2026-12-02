@@ -1,5 +1,4 @@
 import 'package:datingappflutter/common/models/user_profile.dart';
-import 'package:datingappflutter/common/utils/calculate_age.dart';
 import 'package:flutter/material.dart';
 
 class PotentialMatchCard extends StatelessWidget {
@@ -46,7 +45,7 @@ class PotentialMatchCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${profile.fullName}, ${calculateAge(profile.birthdate)}',
+                  '${profile.fullName}, ${profile.age}',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 25,

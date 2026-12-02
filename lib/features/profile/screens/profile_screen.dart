@@ -1,4 +1,3 @@
-import 'package:datingappflutter/common/utils/calculate_age.dart';
 import 'package:datingappflutter/features/auth/providers/auth_provider.dart';
 import 'package:datingappflutter/features/profile/providers/current_profile_provider.dart';
 import 'package:datingappflutter/features/profile/screens/edit_profile_screen.dart';
@@ -34,8 +33,6 @@ class ProfileScreen extends ConsumerWidget {
           if (profile == null) {
             return const Center(child: Text('Profile not found'));
           }
-
-          final age = calculateAge(profile.birthdate);
 
           return CustomScrollView(
             slivers: [
@@ -76,7 +73,7 @@ class ProfileScreen extends ConsumerWidget {
                       const SizedBox(height: 20),
                       Center(
                         child: Text(
-                          '${profile.fullName}, $age',
+                          '${profile.fullName}, ${profile.age}',
                           style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
@@ -85,16 +82,18 @@ class ProfileScreen extends ConsumerWidget {
                       Center(
                         child: Text(
                           '@${profile.username}',
-                          style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(color: Colors.grey),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodyLarge?.copyWith(color: Colors.grey),
                         ),
                       ),
                       const SizedBox(height: 8),
                       Center(
                         child: Text(
                           'Member since ${profile.createdAt.substring(0, 10)}',
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: Colors.grey),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.copyWith(color: Colors.grey),
                         ),
                       ),
                       const SizedBox(height: 32),
@@ -136,7 +135,7 @@ class ProfileScreen extends ConsumerWidget {
                             ListTile(
                               leading: const Icon(Icons.cake_outlined),
                               title: const Text('Birthday'),
-                              trailing: Text(profile.birthdate),
+                              trailing: Text(profile.birthdate ?? ''),
                             ),
                           ],
                         ),

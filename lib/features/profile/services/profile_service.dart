@@ -15,7 +15,7 @@ class ProfileService {
 
     final row = await supabase
         .from('users')
-        .select(UserProfile.columns)
+        .select(UserProfile.ownColumns)
         .eq('id', userId)
         .single();
     return UserProfile.fromJson(row);

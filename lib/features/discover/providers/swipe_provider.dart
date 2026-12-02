@@ -31,9 +31,9 @@ class SwipeNotifier extends AsyncNotifier<SwipeState> {
     state = AsyncData(currentState.advance());
   }
 
-  Future<void> like() async {
+  Future<bool> like() async {
     final currentState = state.value;
-    if (currentState == null || !currentState.hasMoreProfiles) return;
+    if (currentState == null || !currentState.hasMoreProfiles) return false;
 
     final likedProfile = currentState.currentPotentialMatch!;
 
@@ -44,8 +44,9 @@ class SwipeNotifier extends AsyncNotifier<SwipeState> {
       state = AsyncData(
         currentState.advance(matchedUser: isMatch ? likedProfile : null),
       );
+      return true;
     } catch (_) {
-      state = AsyncData(currentState.advance());
+      return false;
     }
   }
 
