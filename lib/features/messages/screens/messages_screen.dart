@@ -1,10 +1,12 @@
-import 'package:datingappflutter/features/chat/providers/chat_provider.dart';
-import 'package:datingappflutter/features/chat/widgets/conversation_list.dart';
+import 'package:datingappflutter/features/messages/providers/message_provider.dart';
+import 'package:datingappflutter/features/messages/widgets/conversation_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class MessagesScreen extends ConsumerWidget {
-  const MessagesScreen({super.key});
+  const MessagesScreen({super.key, required this.onStartDiscovering});
+
+  final VoidCallback onStartDiscovering;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -17,10 +19,10 @@ class MessagesScreen extends ConsumerWidget {
         error: (error, stackTrace) => Center(
           child: FilledButton(
             onPressed: () => ref.invalidate(streamConnectionProvider),
-            child: const Text('Failed to load chats. Retry'),
+            child: const Text('Failed to load messages. Retry'),
           ),
         ),
-        data: (_) => const ConversationList(),
+        data: (_) => ConversationList(onStartDiscovering: onStartDiscovering),
       ),
     );
   }

@@ -1,6 +1,6 @@
 import 'package:datingappflutter/config/environment.dart';
 import 'package:datingappflutter/features/auth/providers/auth_provider.dart';
-import 'package:datingappflutter/features/chat/services/stream_service.dart';
+import 'package:datingappflutter/features/messages/services/stream_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:stream_chat_flutter/stream_chat_flutter.dart';
 
@@ -28,9 +28,7 @@ final streamConnectionProvider = FutureProvider.autoDispose<void>((ref) {
   return ref.watch(streamServiceProvider).connect();
 });
 
-final chatChannelProvider = FutureProvider.autoDispose.family<Channel, String>((
-  ref,
-  otherUserId,
-) {
-  return ref.watch(streamServiceProvider).openChannel(otherUserId);
-});
+final messageChannelProvider = FutureProvider.autoDispose
+    .family<Channel, String>((ref, otherUserId) {
+      return ref.watch(streamServiceProvider).openChannel(otherUserId);
+    });

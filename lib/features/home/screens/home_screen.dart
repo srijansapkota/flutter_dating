@@ -1,4 +1,4 @@
-import 'package:datingappflutter/features/chat/screens/messages_screen.dart';
+import 'package:datingappflutter/features/messages/screens/messages_screen.dart';
 import 'package:datingappflutter/features/discover/screens/discover_screen.dart';
 import 'package:datingappflutter/features/matches/screens/matches_list_screen.dart';
 import 'package:datingappflutter/features/profile/screens/profile_screen.dart';
@@ -24,7 +24,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   List<Widget> get _tabScreens => [
     const DiscoverScreen(),
     MatchesListScreen(onStartDiscovering: () => _selectTab(_discoverTabIndex)),
-    const MessagesScreen(),
+    MessagesScreen(onStartDiscovering: () => _selectTab(_discoverTabIndex)),
     const ProfileScreen(),
   ];
 
