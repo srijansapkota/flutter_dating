@@ -1,6 +1,7 @@
-import 'package:datingappflutter/features/discover/providers/swipe_provider.dart';
+import 'package:datingappflutter/features/auth/providers/auth_provider.dart';
+import 'package:datingappflutter/features/discover/providers/discover_provider.dart';
 import 'package:datingappflutter/features/discover/widgets/empty_discover_view.dart';
-import 'package:datingappflutter/features/discover/widgets/swipe_view.dart';
+import 'package:datingappflutter/features/discover/widgets/like_or_pass_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,11 +10,22 @@ class DiscoverScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final swipeResult = ref.watch(swipeProvider);
+    final discoverResult = ref.watch(discoverProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Discover'), centerTitle: true),
-      body: swipeResult.when(
+      appBar: AppBar(
+        title: const Text('Discover'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            onPressed: () async {
+              await ref.read(authServiceProvider).signOut();
+            },
+            icon:const Icon(Icons.logout),
+          ),
+        ],
+      ),
+      body: discoverResult.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => Center(
           child: Column(
@@ -21,20 +33,20 @@ class DiscoverScreen extends ConsumerWidget {
             children: [
               const Icon(Icons.error_outline, size: 48),
               const SizedBox(height: 16),
-              const Text('Something went wrong'),
+              Text('$error'),
               const SizedBox(height: 12),
               ElevatedButton(
-                onPressed: ref.read(swipeProvider.notifier).refresh,
+                onPressed: ref.read(discoverProvider.notifier).reloadProfiles,
                 child: const Text('Retry'),
               ),
             ],
           ),
         ),
-        data: (swipeState) => swipeState.hasMoreProfiles
-            ? SwipeView(profile: swipeState.currentPotentialMatch!)
+        data: (discoverState) => discoverState.hasMoreProfiles
+            ? LikeOrPassView(profile: discoverState.currentPotentialMatch!)
             : EmptyDiscoverView(
-                hasSeenProfiles: swipeState.potentialMatches.isNotEmpty,
-                onRefresh: ref.read(swipeProvider.notifier).refresh,
+                hasSeenProfiles: discoverState.potentialMatches.isNotEmpty,
+                onRefresh: ref.read(discoverProvider.notifier).reloadProfiles,
               ),
       ),
     );
