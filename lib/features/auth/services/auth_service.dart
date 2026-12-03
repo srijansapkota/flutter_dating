@@ -1,4 +1,6 @@
 import 'package:datingappflutter/core/supabase_client.dart';
+import 'package:datingappflutter/features/auth/models/sign_up_details.dart';
+import 'package:datingappflutter/features/profile/services/profile_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthService {
@@ -11,19 +13,23 @@ class AuthService {
   Future<bool> signUp({
     required String email,
     required String password,
-    required String gender,
+    required SignUpDetails details,
   }) async {
     final response = await supabase.auth.signUp(
       email: email,
       password: password,
+      data: {'birthdate': details.birthdate},
     );
-    final user = response.user;
+    if (response.session == null) return false;
 
-    if (user != null) {
-      await supabase.from('users').update({'gender': gender}).eq('id', user.id);
-    }
-
-    return response.session != null;
+    await const ProfileService().updateUserProfile(
+      fullName: details.fullName,
+      username: details.username,
+      gender: details.gender,
+      birthdate: details.birthdate,
+      bio: '',
+    );
+    return true;
   }
 
   Future<void> signIn({required String email, required String password}) async {

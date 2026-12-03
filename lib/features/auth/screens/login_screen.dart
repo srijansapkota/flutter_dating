@@ -1,20 +1,21 @@
-import 'package:datingappflutter/features/auth/providers/auth_form_provider.dart';
+import 'package:datingappflutter/features/auth/providers/login_provider.dart';
+import 'package:datingappflutter/features/auth/providers/sign_up_provider.dart';
+import 'package:datingappflutter/features/auth/screens/sign_up_screen.dart';
+import 'package:datingappflutter/features/auth/utils/auth_form_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class AuthScreen extends ConsumerStatefulWidget {
-  const AuthScreen({super.key});
+class LoginScreen extends ConsumerStatefulWidget {
+  const LoginScreen({super.key});
 
   @override
-  ConsumerState<AuthScreen> createState() => _AuthScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _AuthScreenState extends ConsumerState<AuthScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-
-  String? _gender;
 
   @override
   void dispose() {
@@ -27,17 +28,23 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     await ref
-        .read(authFormProvider.notifier)
+        .read(loginProvider.notifier)
         .submit(
           email: _emailController.text.trim(),
           password: _passwordController.text,
-          gender: _gender,
         );
+  }
+
+  void _openSignUp() {
+    ref.invalidate(signUpProvider);
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const SignUpScreen()));
   }
 
   @override
   Widget build(BuildContext context) {
-    final formState = ref.watch(authFormProvider);
+    final formState = ref.watch(loginProvider);
 
     return Scaffold(
       body: SafeArea(
@@ -60,9 +67,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      formState.isSignUp
-                          ? 'Create Your Account'
-                          : 'Sign in to your account',
+                      'Sign in to your account',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -77,17 +82,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         labelText: 'Email',
                         hintText: 'roshan.np208@example.com',
                       ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Email is required';
-                        }
-
-                        if (!value.contains('@')) {
-                          return 'Enter a valid email';
-                        }
-
-                        return null;
-                      },
+                      validator: validateEmail,
                     ),
                     const SizedBox(height: 16),
                     TextFormField(
@@ -98,42 +93,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         labelText: 'Password',
                         hintText: 'Enter your password',
                       ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Password is required';
-                        }
-
-                        return null;
-                      },
+                      validator: requiredField('Password is required'),
                     ),
-                    if (formState.isSignUp) ...[
-                      const SizedBox(height: 16),
-                      DropdownButtonFormField<String>(
-                        initialValue: _gender,
-                        decoration: const InputDecoration(labelText: 'Gender'),
-                        items: const [
-                          DropdownMenuItem(value: 'male', child: Text('Male')),
-                          DropdownMenuItem(
-                            value: 'female',
-                            child: Text('Female'),
-                          ),
-                        ],
-                        onChanged: formState.isLoading
-                            ? null
-                            : (value) {
-                                setState(() {
-                                  _gender = value;
-                                });
-                              },
-                        validator: (value) {
-                          if (value == null) {
-                            return 'Please select your gender';
-                          }
-
-                          return null;
-                        },
-                      ),
-                    ],
                     if (formState.error != null) ...[
                       const SizedBox(height: 16),
                       Text(
@@ -156,26 +117,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : Text(formState.isSignUp ? 'Sign Up' : 'Sign In'),
+                          : const Text('Sign In'),
                     ),
                     const SizedBox(height: 16),
                     TextButton(
-                      onPressed: formState.isLoading
-                          ? null
-                          : () {
-                              ref
-                                  .read(authFormProvider.notifier)
-                                  .setIsSignUp(!formState.isSignUp);
-
-                              setState(() {
-                                _gender = null;
-                              });
-                            },
-                      child: Text(
-                        formState.isSignUp
-                            ? 'Already have an account? Sign in'
-                            : "Don't have an account? Sign up",
-                      ),
+                      onPressed: formState.isLoading ? null : _openSignUp,
+                      child: const Text("Don't have an account? Sign up"),
                     ),
                   ],
                 ),

@@ -1,7 +1,7 @@
 import 'package:datingappflutter/common/models/user_profile.dart';
 
-class SwipeState {
-  const SwipeState({
+class DiscoverState {
+  const DiscoverState({
     required this.potentialMatches,
     this.currentIndex = 0,
     this.matchedUser,
@@ -16,16 +16,16 @@ class SwipeState {
   UserProfile? get currentPotentialMatch =>
       hasMoreProfiles ? potentialMatches[currentIndex] : null;
 
-  SwipeState advance({UserProfile? matchedUser}) {
-    return SwipeState(
+  DiscoverState moveToNext({UserProfile? matchedUser}) {
+    return DiscoverState(
       potentialMatches: potentialMatches,
       currentIndex: currentIndex + 1,
       matchedUser: matchedUser,
     );
   }
 
-  SwipeState withoutMatchedUser() {
-    return SwipeState(
+  DiscoverState withoutMatchedUser() {
+    return DiscoverState(
       potentialMatches: potentialMatches,
       currentIndex: currentIndex,
     );

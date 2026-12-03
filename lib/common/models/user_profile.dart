@@ -35,7 +35,7 @@ class UserProfile {
       gender: json['gender'],
       age: json['age'] as int? ?? calculateAge(birthdate!),
       birthdate: birthdate,
-      bio: json['bio'],
+      bio: json['bio'] as String? ?? '',
       avatarUrl: json['avatar_url'],
       createdAt: json['created_at'],
     );

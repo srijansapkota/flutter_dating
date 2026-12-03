@@ -1,6 +1,6 @@
 import 'package:datingappflutter/common/models/user_profile.dart';
 import 'package:datingappflutter/features/auth/providers/auth_provider.dart';
-import 'package:datingappflutter/features/auth/screens/auth_screen.dart';
+import 'package:datingappflutter/features/auth/screens/login_screen.dart';
 import 'package:datingappflutter/features/auth/screens/splash_screen.dart';
 import 'package:datingappflutter/features/home/screens/home_screen.dart';
 import 'package:datingappflutter/features/profile/providers/current_profile_provider.dart';
@@ -17,7 +17,7 @@ class AuthGate extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
 
     if (isLoading) return const SplashScreen();
-    if (user == null) return const AuthScreen();
+    if (user == null) return const LoginScreen();
 
     final currentProfile = ref.watch(currentProfileProvider);
 
@@ -32,6 +32,6 @@ class AuthGate extends ConsumerWidget {
   }
 
   bool _isProfileIncomplete(UserProfile profile) {
-    return profile.gender == 'other' || profile.bio.trim().isEmpty;
+    return profile.gender == 'other';
   }
 }

@@ -1,3 +1,6 @@
+const minimumAge = 18;
+const underageMessage = "You can't sign up as you are under $minimumAge.";
+
 int calculateAge(String birthdate, {DateTime? now}) {
   final dateOfBirth = DateTime.parse(birthdate);
   final today = now ?? DateTime.now();
@@ -11,3 +14,5 @@ int calculateAge(String birthdate, {DateTime? now}) {
 
   return age;
 }
+
+bool isUnderage(String birthdate) => calculateAge(birthdate) < minimumAge;
