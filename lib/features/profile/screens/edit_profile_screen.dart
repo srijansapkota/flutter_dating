@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:datingappflutter/common/models/user_profile.dart';
+import 'package:datingappflutter/common/utils/calculate_age.dart';
 import 'package:datingappflutter/features/profile/providers/current_profile_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,6 +55,13 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   Future<void> _saveProfile() async {
     if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    if (isUnderage(_birthdateController.text.trim())) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text(underageMessage)));
       return;
     }
 
@@ -211,8 +219,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                 border: OutlineInputBorder(),
               ),
               validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Please enter your birthdate';
+                if (value == null || DateTime.tryParse(value.trim()) == null) {
+                  return 'Use the format YYYY-MM-DD';
                 }
 
                 return null;
@@ -224,18 +232,14 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               maxLines: 4,
               maxLength: 500,
               validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Please tell people about yourself';
-                }
-
-                if (value.length > 500) {
+                if (value != null && value.length > 500) {
                   return 'Bio must be less than 500 characters';
                 }
 
                 return null;
               },
               decoration: const InputDecoration(
-                labelText: 'Bio',
+                labelText: 'Bio (optional)',
                 hintText: 'Tell people about yourself',
                 border: OutlineInputBorder(),
               ),
